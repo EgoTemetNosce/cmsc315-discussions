@@ -1,63 +1,59 @@
-# Unit 5 Discussion Searching and Algorithm Analysis
+# Unit 6 Discussion Dictionaries as Hash Tables
 
 Author: Roman Dilone  
-Course: CMSC 315 Data Structures and Analysis  
-Date: November 10, 2026
+Course: CMSC 315 – Data Structures and Analysis  
+Date: November 19, 2026
 
 ## Overview
 
-I completed the starter's linear and binary search functions and preserved all existing TODO prompts and comments. Both functions returned a zero-based index for a match and -1 for a missing target. I used an inventory lookup scenario to connect the algorithms to a practical decision.
+I completed the starter using an inventory lookup scenario. I preserved every original TODO prompt and comment, replaced placeholder output with implemented demonstrations, and added explanatory comments and assertions.
 
-## Implementation
+## Learning Objectives
 
-I implemented linear search with a loop from the beginning to the end. It returned the first matching index and worked with unsorted data.
+I inserted key-value pairs, retrieved quantities, replaced existing values, removed records, and explained hashing and collision handling.
 
-I implemented binary search with inclusive left and right boundaries. Each comparison either found the target or excluded the middle element and one half of the range. An empty list started with right equal to -1, so the loop was skipped safely. Binary search returned any matching index when duplicates existed.
+## Requirements and Implementation
 
-Both functions accepted lists containing mutually comparable values. I kept sorting outside binary_search to preserve the starter's sorted-input contract and the meaning of returned indices. Callers were responsible for supplying sorted input, keeping each lookup focused on the search itself.
+1. I created an empty dictionary and added five SKU–quantity pairs.
+2. I retrieved P100 and P300, including an existing zero-stock record.
+3. I updated P100 from 15 to 20 and verified that the distinct SKU count stayed at five.
+4. I deleted P200 and verified that its key disappeared and the count decreased to four.
+5. I tested missing lookup, missing deletion, new-key assignment, an empty dictionary, and an invalid unhashable list key.
+6. I used warehouse inventory as the real-world scenario throughout the program.
 
-## Execution and verification
+## Execution and Verification
 
-I ran:
+I executed:
 
-python3 unit5_discussion.py
+```bash
+python unit6_discussion.py
+```
 
-The program ended with:
+The program completed with **All demonstration assertions passed.** Assertions checked retrieved quantities, replacement without duplication, deletion, unchanged state after missing deletion, empty data, and colliding keys. The run was performed during preparation; the IntelliJ run and GitHub submission remained student steps.
 
-All demonstration assertions passed.
+## Hashing and Collision Analysis
 
-I tested a seven-item sorted list with a present and missing value. I then searched lists containing 1,000, 10,000, and 100,000 elements for their final value and a missing value. Further assertions covered empty lists, single-element matches and misses, first and last positions, targets below and above the range, a missing interior target, and duplicate handling.
+The inventory dictionary associated immutable string SKUs with integer quantities. A hash guided key lookup, while equality distinguished the correct key. Existing-key assignment replaced a value; equal keys did not create duplicate records. A zero quantity represented an existing out-of-stock product rather than an absent key. A unique sentinel made missing operations explicit.
 
-## Performance experiment
+I added a small CollisionKey class that deliberately returned the same hash for distinct SKUs. The demonstration verified that P100 and P200 remained separate, and that updating an equal P100 key did not alter P200. This class was only an educational example; ordinary inventory used string keys. Its identifier was not changed after insertion.
 
-I used timeit.repeat with three batches of 50 searches per algorithm and dataset size. I reported the fastest batch's average time per search in microseconds. Dataset creation and sorting were excluded. The timings described one run and could vary with hardware and system load.
+Python handled collision resolution internally. CPython used open addressing, probing other slots when necessary. Separate chaining was an alternative design that stored colliding entries together in buckets. More collisions increased probing and equality checks. With suitable hashing, dictionary key operations took average O(1) time; heavy collisions could degrade operations toward O(n). Insertion was amortized because occasional resizing required more work. Storage grew O(n) with the number of entries, including unused capacity and object overhead.
 
-| Items | Target | Returned index for both | Linear microseconds | Binary microseconds |
-| --- | --- | --- | --- | --- |
-| 1,000 | 999 | 999 | 25.106 | 0.786 |
-| 10,000 | 9,999 | 9,999 | 274.612 | 1.177 |
-| 100,000 | 99,999 | 99,999 | 2938.167 | 1.412 |
-
-I chose a last-position target to require a full linear scan. The measured linear time increased substantially as the lists grew, while the binary time increased much less. This matched the expected O(n) versus O(log n) growth for these last-position searches. A target at the first position would have let linear search finish in O(1). Both iterative algorithms used O(1) auxiliary space, excluding input storage and the sorted copy in the custom scenario.
-
-## Inventory scenario and tradeoffs
-
-I searched arrival-order product IDs [1042, 1005, 1090, 1011, 1075] with linear search. Product 1011 was found at index 3. I created a sorted copy for repeated catalog lookups and found the same product at index 1 using binary search. Each index referred to its own searched list.
-
-For a single lookup in a small unsorted shipment list, linear search avoided sorting and preserved arrival order. For repeated searches, sorting once could justify faster later lookups. General comparison sorting could cost O(n log n), and maintaining sorted order added work when data changed.
-
-Binary search required sorted data and comparisons consistent with that ordering. I explained that applying it directly to an unsorted arrival list could miss a present product. Its usual logarithmic time advantage also depended on efficient access to middle elements, as provided by a Python list. On a linked structure, locating those middle elements would add work.
+Load factor described occupancy relative to capacity. Resizing helped avoid excessive occupancy, but it could not make intentionally identical hashes distinct. The demonstration did not measure timing or inspect internal capacity; it verified correctness under forced collisions.
 
 ## Discussion Board Reflection
 
-I learned how linear and binary search used different strategies to locate the same value. My inventory example used linear search on product IDs recorded in arrival order and binary search on a sorted copy. Both returned an index or -1, but the index referred to the particular list searched.
+I learned how Python dictionaries connected unique keys with values and supported inventory operations without scanning every product. I stored quantities under SKU strings, retrieved existing records, replaced a quantity, and removed an entry. Updating an existing SKU preserved the number of records, which helped distinguish product types from total units in stock.
 
-The main challenge was updating binary search boundaries correctly. I excluded the middle position after an unsuccessful comparison so the search range always shrank. I used assertions to check empty lists, single items, missing targets, endpoints, and duplicates.
+One challenge was distinguishing an absent product from an existing product with zero stock. I used explicit missing-value handling and assertions rather than treating zero as false. I also verified that deleting an unknown SKU left the inventory unchanged. A controlled example gave two different keys the same hash and confirmed that both records remained accessible.
 
-Binary search took O(log n) time on sorted lists because each step eliminated about half the remaining candidates. Linear search could inspect all n elements. My experiment compared 1,000, 10,000, and 100,000 items and showed the different growth patterns.
+Hash tables used hashes to narrow a lookup and equality to identify the correct key. Collisions occurred when different keys mapped to the same hash or table position. CPython handled them through open addressing; separate chaining offered another approach. More collisions increased lookup work, so average O(1) performance depended on suitable hash distribution and capacity management. A warehouse system benefited from fast SKU retrieval, but it still needed consistent identifiers, quantity validation, and persistent storage. This assignment showed me why efficient access and correct edge-case behavior mattered together.
 
-Linear search remained appropriate for one lookup in a small unsorted shipment list because sorting required preparation. Binary search could not reliably search an unsorted list or values without a consistent comparison order. For repeated inventory lookups, I would prepare the sorted catalog once and account for the cost of keeping it sorted.
+## Submission Status
 
-## Submission status
+The implementation and preparation run were completed. The IntelliJ run, GitHub commit, initial discussion post, and two peer responses remained to be completed. The separate submission_checklist.md was not supplied, so it had not been reviewed.
 
-I completed and verified the code and README. Running the revised file in IntelliJ, committing both files to GitHub, posting the discussion, and writing two peer responses remained submission steps.
+## References
+
+- Python Software Foundation, [Design and History FAQ](https://docs.python.org/3/faq/design.html#how-are-dictionaries-implemented-in-cpython).
+- Python Software Foundation, [CPython dictionary implementation](https://github.com/python/cpython/blob/main/Objects/dictobject.c).
