@@ -1,59 +1,94 @@
-# Unit 6 Discussion Dictionaries as Hash Tables
+# Unit 7 Discussion: Sorting Algorithms
 
-Author: Roman Dilone  
-Course: CMSC 315 – Data Structures and Analysis  
-Date: November 19, 2026
+**Student:** Roman Dilone  
+**Course:** CMSC 315
 
 ## Overview
 
-I completed the starter using an inventory lookup scenario. I preserved every original TODO prompt and comment, replaced placeholder output with implemented demonstrations, and added explanatory comments and assertions.
+I implemented and compared Bubble Sort and Merge Sort in Python. I retained the starter file’s TODO prompts and comments and added comments explaining comparisons, swaps, recursion, merging, and stability.
 
-## Learning Objectives
+## Implementation
 
-I inserted key-value pairs, retrieved quantities, replaced existing values, removed records, and explained hashing and collision handling.
+### Bubble Sort
 
-## Requirements and Implementation
+I copied the input list to preserve the original data. I compared neighboring values and swapped them when they were out of order. Each pass moved the largest remaining value to the end of the unsorted portion. I added an early stopping condition when a complete pass required no swaps.
 
-1. I created an empty dictionary and added five SKU–quantity pairs.
-2. I retrieved P100 and P300, including an existing zero-stock record.
-3. I updated P100 from 15 to 20 and verified that the distinct SKU count stayed at five.
-4. I deleted P200 and verified that its key disappeared and the count decreased to four.
-5. I tested missing lookup, missing deletion, new-key assignment, an empty dictionary, and an invalid unhashable list key.
-6. I used warehouse inventory as the real-world scenario throughout the program.
+### Merge Sort
 
-## Execution and Verification
+I divided the input into smaller halves, sorted each half recursively, and combined the results with a merge helper. I handled empty and single-element lists as base cases. During merging, I selected the left item when values were equal to preserve their original relative order.
 
-I executed:
+## Execution
 
-```bash
-python unit6_discussion.py
-```
+I ran the program through IntelliJ’s terminal from the project directory:
 
-The program completed with **All demonstration assertions passed.** Assertions checked retrieved quantities, replacement without duplication, deletion, unchanged state after missing deletion, empty data, and colliding keys. The run was performed during preparation; the IntelliJ run and GitHub submission remained student steps.
+    python unit7_sorting/unit7_discussion.py
 
-## Hashing and Collision Analysis
+The program finished successfully and displayed:
 
-The inventory dictionary associated immutable string SKUs with integer quantities. A hash guided key lookup, while equality distinguished the correct key. Existing-key assignment replaced a value; equal keys did not create duplicate records. A zero quantity represented an existing out-of-stock product rather than an absent key. A unique sentinel made missing operations explicit.
+    All sorting, input-preservation, and stability checks passed.
 
-I added a small CollisionKey class that deliberately returned the same hash for distinct SKUs. The demonstration verified that P100 and P200 remained separate, and that updating an equal P100 key did not alter P200. This class was only an educational example; ordinary inventory used string keys. Its identifier was not changed after insertion.
+## Datasets and Edge Cases
 
-Python handled collision resolution internally. CPython used open addressing, probing other slots when necessary. Separate chaining was an alternative design that stored colliding entries together in buckets. More collisions increased probing and equality checks. With suitable hashing, dictionary key operations took average O(1) time; heavy collisions could degrade operations toward O(n). Insertion was amortized because occasional resizing required more work. Storage grew O(n) with the number of entries, including unused capacity and object overhead.
+I tested both algorithms with:
 
-Load factor described occupancy relative to capacity. Resizing helped avoid excessive occupancy, but it could not make intentionally identical hashes distinct. The demonstration did not measure timing or inspect internal capacity; it verified correctness under forced collisions.
+- An unsorted list containing eight values.
+- A partially sorted list containing eight different values.
+- An empty list.
+- A single-element list.
+- An already sorted list.
+- A reverse-sorted list.
+- Duplicate values.
+- Negative values and zero.
 
-## Discussion Board Reflection
+I compared each numeric result with Python’s sorted() output using assertions. I also verified that both algorithms preserved the original input lists.
 
-I learned how Python dictionaries connected unique keys with values and supported inventory operations without scanning every product. I stored quantities under SKU strings, retrieved existing records, replaced a quantity, and removed an entry. Updating an existing SKU preserved the number of records, which helped distinguish product types from total units in stock.
+## Performance Results
 
-One challenge was distinguishing an absent product from an existing product with zero stock. I used explicit missing-value handling and assertions rather than treating zero as false. I also verified that deleting an unknown SKU left the inventory unchanged. A controlled example gave two different keys the same hash and confirmed that both records remained accessible.
+I measured three runs per algorithm and reported the median elapsed time in milliseconds. I generated datasets before timing and performed correctness checks after timing.
 
-Hash tables used hashes to narrow a lookup and equality to identify the correct key. Collisions occurred when different keys mapped to the same hash or table position. CPython handled them through open addressing; separate chaining offered another approach. More collisions increased lookup work, so average O(1) performance depended on suitable hash distribution and capacity management. A warehouse system benefited from fast SKU retrieval, but it still needed consistent identifiers, quantity validation, and persistent storage. This assignment showed me why efficient access and correct edge-case behavior mattered together.
+| List Size | Input Order | Bubble Sort (ms) | Merge Sort (ms) |
+| --- | --- | ---: | ---: |
+| 100 | Random | 0.302 | 0.101 |
+| 100 | Sorted | 0.004 | 0.075 |
+| 100 | Reverse | 0.376 | 0.079 |
+| 500 | Random | 7.154 | 0.474 |
+| 500 | Sorted | 0.014 | 0.342 |
+| 500 | Reverse | 8.017 | 0.353 |
+| 1000 | Random | 26.293 | 0.993 |
+| 1000 | Sorted | 0.031 | 0.695 |
+| 1000 | Reverse | 32.276 | 0.708 |
 
-## Submission Status
+These measurements came from my execution and could vary across computers and runs.
 
-The implementation and preparation run were completed. The IntelliJ run, GitHub commit, initial discussion post, and two peer responses remained to be completed. The separate submission_checklist.md was not supplied, so it had not been reviewed.
+I observed that Merge Sort performed better on larger random and reverse-sorted lists. Bubble Sort performed better on already sorted lists because it stopped after one pass without swaps.
 
-## References
+## Complexity and Trade-Offs
 
-- Python Software Foundation, [Design and History FAQ](https://docs.python.org/3/faq/design.html#how-are-dictionaries-implemented-in-cpython).
-- Python Software Foundation, [CPython dictionary implementation](https://github.com/python/cpython/blob/main/Objects/dictobject.c).
+| Algorithm | Best Time | Average Time | Worst Time | Stable |
+| --- | --- | --- | --- | --- |
+| Bubble Sort with early stopping | O(n) | O(n²) | O(n²) | Yes |
+| Merge Sort implemented here | O(n log n) | O(n log n) | O(n log n) | Yes |
+
+I identified Bubble Sort as straightforward to implement but inefficient for large, unordered datasets. I recognized that partially sorted input did not always guarantee fast Bubble Sort performance.
+
+My Bubble Sort implementation used O(n) additional storage because it copied the input. My Merge Sort implementation used O(n) peak additional storage and O(log n) recursion depth.
+
+## Real-World Application
+
+I created a streaming recommendation example that sorted content by rating from highest to lowest. I compared ratings without using titles as tie breakers.
+
+Both algorithms kept Premiere A before Premiere B when their ratings were equal. I verified this behavior with assertions.
+
+I identified Merge Sort as suitable for large recommendation lists requiring stable ordering. Its independent halves could be sorted by separate workers and merged afterward. However, I recognized that distributed execution would introduce communication, coordination, and memory costs. My program demonstrated sequential sorting and did not implement parallel processing.
+
+## Input Limitations
+
+I designed the numeric datasets to contain mutually comparable values. I did not add validation for incompatible mixed types, such as integers and strings, which could raise TypeError.
+
+## Reflection
+
+I practiced implementing two sorting strategies and learned how their structures affected efficiency. Bubble Sort compared neighboring values and swapped them when they were out of order. Merge Sort divided a list recursively and merged sorted halves. I also learned that stability depended on comparison choices: I avoided swapping equal values in Bubble Sort and selected the left item first on ties during merging.
+
+The most challenging part was tracking the two merge indices and appending leftover elements without losing values. I addressed this with separate indices, comments, and assertions against Python’s sorted() results. I checked empty lists, single items, duplicates, negative numbers, and different input orderings. I also verified that neither algorithm changed the original input.
+
+The timing results showed that Merge Sort scaled better on larger random and reverse-sorted datasets because its work grew as O(n log n), compared with Bubble Sort’s O(n²) average and worst cases. However, early stopping made Bubble Sort efficient on already sorted inputs. I considered Merge Sort appropriate for large streaming recommendation lists requiring stability, while recognizing its memory costs and the coordination overhead of parallel execution.
